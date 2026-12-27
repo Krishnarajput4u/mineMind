@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta name="description" content="Explore personal wellness patterns with mineMind. Your body has a baseline. Understand when it changes.">
+  <title>mineMind — Understand your personal patterns</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="mineMind home"><span class="brand-mark">m</span> mineMind</a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+    <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+      <a href="#product">Product</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#about">About</a>
+    </nav>
+    <div class="header-actions"><a class="text-link" href="#demo">Explore demo</a><a class="button button-small" href="#demo">Get started <span aria-hidden="true">↗</span></a></div>
+  </header>
+  <main id="main">
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> A clearer view of your everyday patterns</p>
+        <h1>Understand what your body is <em>telling you.</em></h1>
+        <p class="hero-lede">Your wearable collects the data. mineMind helps you understand the patterns behind it by connecting your personal baseline with the context of your everyday life.</p>
+        <div class="hero-actions"><a class="button" href="#demo">Explore the demo <span aria-hidden="true">↗</span></a><a class="button button-quiet" href="#how">See how it works <span aria-hidden="true">↓</span></a></div>
+        <p class="hero-note"><span aria-hidden="true">✳</span> Personal patterns, thoughtfully explained.</p>
+      </div>
+      <div class="hero-art" aria-label="Illustration of the mineMind wellness dashboard with synthetic demonstration data">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="phone-mock">
+          <div class="phone-top"><span>9:41</span><span>●●●</span></div>
+          <div class="phone-app-head"><span class="mini-mark">m</span><span>Good morning</span><b>•••</b></div>
+          <p class="phone-greeting">Your patterns,<br><strong>in perspective.</strong></p>
+          <div class="phone-card phone-hrv"><div><span class="micro-label">HRV · DEMO DATA</span><strong>52 <small>ms</small></strong></div><span class="trend-pill">↗ 4%</span><svg viewBox="0 0 180 54" role="img" aria-label="Illustrative HRV trend rising slightly"><path d="M2 42 C18 37 25 45 39 33 S60 36 73 28 94 38 109 20 128 29 144 14 163 22 178 8"/></svg><div class="phone-baseline"><span>Personal reference</span><strong>50 ms</strong></div></div>
+          <div class="phone-metrics"><div><span>Resting heart rate</span><strong>58 <small>bpm</small></strong></div><div><span>Sleep duration</span><strong>7.4 <small>hrs</small></strong></div></div>
+          <div class="phone-insight"><span class="insight-spark">✳</span><div><strong>A little more context</strong><p>Your recent sleep looks close to your personal pattern.</p></div></div>
+          <div class="phone-tab"><span>⌂<small>Today</small></span><span>⌁<small>Trends</small></span><span>◷<small>Check-in</small></span></div>
+        </div>
+        <div class="watch-mock"><div class="watch-band"></div><div class="watch-face"><div class="watch-dot">♥</div><strong>58</strong><span>bpm</span><svg viewBox="0 0 84 22" aria-hidden="true"><path d="M1 12h15l5-8 8 15 8-13 6 9h10l5-6 7 8h18"/></svg></div></div>
+        <div class="art-caption"><span class="caption-dot"></span> Demonstration data — not a real person's health information</div>
+      </div>
+    </section>
+    <section class="trust-strip"><div><span>01</span> Your history comes first</div><div><span>02</span> Context, without assumptions</div><div><span>03</span> You stay in control</div></section>
+    <section class="section-wrap story-section" id="product">
+      <div class="section-intro"><p class="eyebrow">The missing piece</p><h2>Your data tells a story.<br><em>But it needs context.</em></h2></div>
+      <div class="story-body"><p>Isolated measurements rarely show the whole picture. A number can shift for many reasons, and one reading doesn't define a pattern.</p><p>mineMind brings your own history together with the everyday context you choose to share, so you can explore changes with more perspective.</p><a class="inline-link" href="#demo">See a sample pattern <span aria-hidden="true">↗</span></a></div>
+      <div class="story-visual"><div class="story-label"><span>Personal pattern</span><span>Illustrative example</span></div><div class="story-chart"><div class="chart-band"></div><div class="chart-mid"></div><svg viewBox="0 0 900 190" preserveAspectRatio="none" role="img" aria-label="Illustrative line chart showing daily measurements around a personal reference"><path d="M0 118 C55 115 65 74 110 90 S165 137 212 111 271 122 318 92 375 69 420 84 472 129 522 104 574 78 619 92 670 123 715 94 772 62 818 79 861 90 900 54"/></svg><div class="chart-dates"><span>May 1</span><span>May 8</span><span>May 15</span><span>May 22</span><span>May 30</span></div><div class="chart-legend"><span><i></i> Daily measurement</span><span><i></i> Personal reference</span></div></div></div>
+    </section>
+    <section class="how-section" id="how"><div class="section-wrap"><div class="section-heading"><div><p class="eyebrow">A calmer way to explore</p><h2>From readings to <em>understanding.</em></h2></div><p>Start with what you have. Add context when it feels useful. Let your own history lead.</p></div><div class="steps-grid"><article class="step-card"><span class="step-no">01</span><div class="step-icon">↗</div><h3>Bring your data</h3><p>Import a CSV or JSON file with the measurements your device provides.</p></article><article class="step-card"><span class="step-no">02</span><div class="step-icon">⌁</div><h3>Build your reference</h3><p>Compare recent readings with your own recorded history, when there is enough data.</p></article><article class="step-card"><span class="step-no">03</span><div class="step-icon">◷</div><h3>Add everyday context</h3><p>Make a short check-in about sleep, activity, workload, or routine changes.</p></article><article class="step-card"><span class="step-no">04</span><div class="step-icon">✳</div><h3>Explore what changed</h3><p>See measurements and self-reported context side by side, without claiming causation.</p></article></div></div></section>
+    <section class="section-wrap features-section"><div class="section-heading"><div><p class="eyebrow">Made for your own patterns</p><h2>Useful perspective,<br><em>without the noise.</em></h2></div><p>Clear tools to make your measurements easier to explore and understand.</p></div><div class="feature-grid"><article class="feature-card feature-large"><div class="feature-symbol">⌁</div><div><p class="eyebrow">01 / Your own history</p><h3>Personal baseline</h3><p>See how measurements compare with your own recorded history. No population score, no invented “normal.”</p></div><div class="feature-mini-chart"><span>Reference</span><svg viewBox="0 0 190 64" aria-hidden="true"><path d="M1 39 C26 42 28 25 48 32S74 47 91 34 118 22 137 31 165 17 189 21"/></svg></div></article><article class="feature-card"><div class="feature-symbol">◷</div><p class="eyebrow">02 / Your routine</p><h3>Contextual check-ins</h3><p>Record what changed in sleep, exercise, stress, or daily routines.</p><span class="feature-arrow">↗</span></article><article class="feature-card"><div class="feature-symbol">↗</div><p class="eyebrow">03 / Over time</p><h3>Pattern exploration</h3><p>Explore measurements over time with clear ranges and data coverage.</p><span class="feature-arrow">↗</span></article><article class="feature-card feature-ai"><div class="feature-symbol">✳</div><p class="eyebrow">04 / Optional assistance</p><h3>AI-assisted explanations</h3><p>Get a plain-language interpretation of calculated observations, only with explicit consent.</p><span class="feature-arrow">↗</span></article></div></section>
+    <section class="privacy-section" id="privacy"><div class="section-wrap privacy-inner"><div class="privacy-illustration"><div class="privacy-ring"><div class="privacy-lock">⌑</div></div><span class="privacy-chip chip-one">Your choice</span><span class="privacy-chip chip-two">Your records</span><span class="privacy-chip chip-three">Your control</span></div><div class="privacy-copy"><p class="eyebrow">Privacy by intention</p><h2>Your data.<br><em>Your control.</em></h2><p>Personal wellness records deserve care. A complete service should make permissions clear, keep data access private, and give you ways to export or delete your information.</p><div class="privacy-points"><div><span>✓</span> Clear choices about data use</div><div><span>✓</span> AI sharing requires explicit consent</div><div><span>✓</span> Export and deletion controls</div></div><a href="#privacy-note" class="inline-link">Read the privacy approach <span aria-hidden="true">↗</span></a></div></div></section>
+    <section class="demo-section section-wrap" id="demo"><div class="demo-heading"><div><p class="eyebrow">Take a look around</p><h2>Explore the <em>demo.</em></h2><p>This sample uses synthetic measurements only. Try the baseline view or preview a file locally.</p></div><span class="demo-badge"><span></span> Demo mode</span></div>
+      <div class="demo-shell"><aside class="demo-sidebar"><a class="demo-brand" href="#demo"><span class="brand-mark">m</span> mineMind</a><p class="sidebar-caption">YOUR SPACE</p><button class="side-link active" data-view="overview"><span>⌂</span> Overview</button><button class="side-link" data-view="trends"><span>⌁</span> Trends</button><button class="side-link" data-view="checkin"><span>◷</span> Check-in</button><button class="side-link" data-view="import"><span>↥</span> Import data</button><div class="sidebar-bottom"><span class="demo-avatar">D</span><div><strong>Demo visitor</strong><small>Synthetic profile</small></div></div></aside>
+      <div class="demo-main"><div class="demo-top"><div><span class="demo-kicker">MONDAY, MAY 30</span><h3 id="view-title">A steady place to start.</h3></div><span class="demo-label">SYNTHETIC DEMO</span></div><div id="demo-content"></div></div></div>
+      <p class="demo-disclaimer">Demonstration data — not a real person's health information.</p>
+    </section>
+    <section class="final-cta" id="about"><div class="section-wrap final-inner"><span class="final-spark">✳</span><p class="eyebrow">A more personal perspective</p><h2>Start understanding<br>your <em>own patterns.</em></h2><a class="button" href="#demo">Explore the demo <span aria-hidden="true">↗</span></a><p>mineMind is a concept experience. Accounts and private health data storage are not enabled in this preview.</p></div></section>
+  </main>
+  <footer class="site-footer" id="privacy-note"><div class="footer-top"><a class="brand" href="#home"><span class="brand-mark">m</span> mineMind</a><p>Your body has a baseline.<br>Understand when it changes.</p><div class="footer-links"><a href="#product">Product</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#safety">Safety</a></div></div><div class="footer-bottom"><span>© mineMind · Product concept</span><p id="safety">mineMind provides personal wellness insights based on uploaded measurements and self-reported information. It is not a medical device and does not provide diagnoses, treatment, or medical advice. Its observations may be incomplete and should not replace professional healthcare.</p></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
