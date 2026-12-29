@@ -1,3 +1,6 @@
+import { summarizeValues as summarize } from './baseline.mjs';
+import { METRICS, inspectImportFile, validateMappedImport } from './importer.mjs';
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -20,32 +23,10 @@ const demo = {
   sleep: [7.1, 7.4, 7.8, 6.9, 7.3, 7.6, 7.5, 7.2, 7.7, 7.3, 7.9, 7.5, 7.1, 7.4, 7.8, 7.2, 7.6, 7.4, 7.3, 7.7, 7.5, 7.2, 7.8, 7.6, 7.3, 7.4, 7.7, 7.5, 7.1, 7.6, 7.4, 7.8, 7.5, 7.2, 7.6, 7.4, 7.4]
 };
 
-function median(values) {
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-}
-
-function summarize(values, referenceDays = 30, recentDays = 7) {
-  const reference = values.slice(0, referenceDays);
-  const recent = values.slice(-recentDays);
-  if (reference.length < 14 || recent.length === 0) return { status: 'insufficient', availableDays: reference.length };
-  const referenceMedian = median(reference);
-  const recentMedian = median(recent);
-  return {
-    status: 'provisional',
-    availableDays: reference.length,
-    referenceMedian,
-    recentMedian,
-    difference: recentMedian - referenceMedian,
-    percentDifference: referenceMedian === 0 ? null : (recentMedian - referenceMedian) / referenceMedian * 100
-  };
-}
-
 function assertBaseline() {
-  const result = summarize([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
-  console.assert(result.status === 'provisional' && result.referenceMedian === 8 && result.recentMedian === 12, 'Baseline median self-check failed');
-  console.assert(summarize([1, 2, 3]).status === 'insufficient', 'Insufficient-data self-check failed');
+  const result = summarize([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], [15]);
+  console.assert(result.status === 'provisional' && result.referenceMedian === 7.5 && result.recentMedian === 15, 'Baseline median self-check failed');
+  console.assert(summarize([1, 2, 3], [4]).status === 'insufficient', 'Insufficient-data self-check failed');
 }
 assertBaseline();
 
@@ -64,13 +45,13 @@ function metricCard(label, value, unit, history, hint) {
 
 function renderOverview() {
   title.textContent = 'A steady place to start.';
-  const hrv = summarize(demo.hrv); const rhr = summarize(demo.rhr); const sleep = summarize(demo.sleep);
+  const hrv = summarize(demo.hrv.slice(0, 30), demo.hrv.slice(30)); const rhr = summarize(demo.rhr.slice(0, 30), demo.rhr.slice(30)); const sleep = summarize(demo.sleep.slice(0, 30), demo.sleep.slice(30));
   content.innerHTML = `<div class="dashboard-welcome"><div><strong>A personal pattern takes time.</strong><p>Here is a sample view built from synthetic daily measurements.</p></div><span class="coverage-pill">${hrv.availableDays} reference days</span></div><div class="metric-grid">${metricCard('HEART RATE VARIABILITY', demo.hrv.at(-1), 'ms', demo.hrv, `Personal reference ${hrv.referenceMedian} ms`)}${metricCard('RESTING HEART RATE', demo.rhr.at(-1), 'bpm', demo.rhr, `Personal reference ${rhr.referenceMedian} bpm`)}${metricCard('SLEEP DURATION', demo.sleep.at(-1).toFixed(1), 'hrs', demo.sleep, `Personal reference ${sleep.referenceMedian.toFixed(1)} hrs`)}</div><div class="dashboard-lower"><section class="lower-card"><h4>One thing to notice</h4><div class="insight-row"><span class="insight-star">✳</span><div><strong>Measurements are close to this example's reference.</strong><br>Small day-to-day changes are visible. This synthetic sample does not imply a health conclusion.</div></div></section><section class="lower-card"><h4>Recent sleep · sample</h4><div class="mini-bars">${demo.sleep.slice(-7).map((value, index) => `<span style="height:${35 + (value - 6.5) * 38}px" data-day="${['M','T','W','T','F','S','S'][index]}"></span>`).join('')}</div></section></div>`;
 }
 
 function renderTrends() {
   title.textContent = 'Your history, in view.';
-  const hrv = summarize(demo.hrv);
+  const hrv = summarize(demo.hrv.slice(0, 30), demo.hrv.slice(30));
   const path = valuesToPath(demo.hrv, 900, 160);
   content.innerHTML = `<section class="trend-panel"><div class="panel-heading"><h4>Heart rate variability</h4><span>ms · daily sample values</span></div><svg class="trend-svg" viewBox="0 0 900 160" preserveAspectRatio="none" role="img" aria-label="Synthetic HRV values over 37 days"><rect class="range" x="0" y="34" width="900" height="92" rx="5"></rect><path d="${path}"></path></svg><div class="trend-x"><span>37 days ago</span><span>30-day reference window</span><span>Today</span></div><div class="trend-note">Synthetic sample reference median: <strong>${hrv.referenceMedian} ms</strong>. Each date contributes one daily value; the shaded area is illustrative. This is not a medical range.</div></section><p class="import-tip">In a connected product, charts would show your validated imported records and label missing dates. This preview only uses its disclosed synthetic sample.</p>`;
 }
@@ -87,45 +68,33 @@ function renderCheckin() {
   });
 }
 
-function parseCsv(text) {
-  const rows = []; let row = []; let cell = ''; let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    if (char === '"' && quoted && text[i + 1] === '"') { cell += '"'; i++; }
-    else if (char === '"') quoted = !quoted;
-    else if (char === ',' && !quoted) { row.push(cell); cell = ''; }
-    else if ((char === '\n' || char === '\r') && !quoted) {
-      if (char === '\r' && text[i + 1] === '\n') i++;
-      row.push(cell); if (row.some(value => value.trim())) rows.push(row); row = []; cell = '';
-    } else cell += char;
-  }
-  if (quoted) throw new Error('CSV has an unclosed quoted field.');
-  row.push(cell); if (row.some(value => value.trim())) rows.push(row);
-  return rows;
-}
-
 function renderImport() {
   title.textContent = 'Bring a file to preview.';
-  content.innerHTML = `<div class="upload-zone"><span class="upload-icon">↥</span><strong>Choose a CSV or JSON file</strong><p>Preview happens in this browser. Files are not uploaded or retained.</p><input id="data-file" type="file" accept=".csv,.json,text/csv,application/json"></div><p class="import-tip">Expected data includes a date and measurements with their units, for example <code>date,hrv_ms,resting_heart_rate_bpm,sleep_hours</code>. This preview identifies columns and shows rows; it does not map, validate, or import health data.</p><div id="file-preview" aria-live="polite"></div>`;
+  content.innerHTML = `<div class="upload-zone"><span class="upload-icon">↥</span><strong>Choose a CSV or JSON file</strong><p>Preview happens in this browser. Files are not uploaded or retained.</p><input id="data-file" type="file" accept=".csv,.json,text/csv,application/json"></div><p class="import-tip">Choose a date field, then map each available measurement and confirm its unit. Missing values remain missing. Nothing is saved in this preview.</p><div id="file-preview" aria-live="polite"></div>`;
   $('#data-file').addEventListener('change', async event => {
     const file = event.target.files?.[0]; const result = $('#file-preview');
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) { result.innerHTML = '<p class="preview-status">File is larger than the 5 MB preview limit.</p>'; return; }
     try {
-      const text = await file.text(); let rows;
-      if (file.name.toLowerCase().endsWith('.json') || file.type === 'application/json') {
-        const parsed = JSON.parse(text); const items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
-        if (!items || items.some(item => !item || typeof item !== 'object' || Array.isArray(item))) throw new Error('JSON must be an array of objects or an object with a records array.');
-        const headers = [...new Set(items.flatMap(item => Object.keys(item)))]; rows = [headers, ...items.map(item => headers.map(header => item[header] ?? ''))];
-      } else {
-        const parsed = parseCsv(text); if (!parsed.length || parsed.length < 2) throw new Error('CSV needs a header row and at least one data row.');
-        const headers = parsed[0]; if (!headers.length || headers.some(header => !header.trim())) throw new Error('CSV header names cannot be empty.');
-        if (parsed.slice(1).some(row => row.length !== headers.length)) throw new Error('CSV rows must have the same number of columns as the header.');
-        rows = parsed;
-      }
-      if (!rows.length || !rows[0].length) throw new Error('No columns were found.');
-      const headers = rows[0]; const body = rows.slice(1, 6);
-      result.innerHTML = `<p class="preview-status">${rows.length - 1} row(s) detected · ${headers.length} column(s) · first ${body.length} row(s) shown</p><div class="preview-wrap"><table class="preview-table"><thead><tr>${headers.map(value => `<th>${escapeHtml(String(value))}</th>`).join('')}</tr></thead><tbody>${body.map(row => `<tr>${headers.map((_, index) => `<td>${escapeHtml(String(row[index] ?? ''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      const text = await file.text(); const parsed = inspectImportFile(text, file.name);
+      if (!parsed.headers.length || !parsed.records.length) throw new Error('No records or columns were found.');
+      const options = parsed.headers.map(header => `<option value="${escapeHtml(header)}">${escapeHtml(header)}</option>`).join('');
+      const mappingRows = Object.entries(METRICS).map(([metric, definition]) => `<div class="mapping-row"><label for="map-${metric}">${definition.label}</label><select id="map-${metric}" data-map-metric="${metric}"><option value="">Skip</option>${options}</select><select data-map-unit="${metric}" aria-label="Unit for ${definition.label}" disabled><option value="">Choose unit</option><option value="${definition.unit}">${definition.unit}</option></select></div>`).join('');
+      result.innerHTML = `<p class="preview-status">${parsed.sourceRows} row(s) detected · ${parsed.headers.length} column(s). Map fields and confirm units:</p><form id="mapping-form" class="mapping-form"><div class="mapping-row"><label for="map-date">Record date</label><select id="map-date" required><option value="">Choose date column</option>${options}</select><span class="mapping-unit">ISO date or zoned timestamp</span></div>${mappingRows}<button class="button" type="submit">Validate preview <span aria-hidden="true">↗</span></button></form><div id="mapped-results" aria-live="polite"></div>`;
+      $$('[data-map-metric]', result).forEach(select => select.addEventListener('change', () => {
+        const unit = $(`[data-map-unit="${select.dataset.mapMetric}"]`, result);
+        unit.disabled = !select.value; if (!select.value) unit.value = '';
+      }));
+      $('#mapping-form', result).addEventListener('submit', submitEvent => {
+        submitEvent.preventDefault();
+        const mapped = $$('[data-map-metric]', result).filter(select => select.value).map(select => ({ column: select.value, metric: select.dataset.mapMetric, unit: $(`[data-map-unit="${select.dataset.mapMetric}"]`, result).value }));
+        const output = $('#mapped-results', result);
+        try {
+          const summary = validateMappedImport(parsed, { dateColumn: $('#map-date', result).value, metrics: mapped });
+          const sample = summary.records.slice(0, 8);
+          output.innerHTML = `<p class="preview-status">${summary.importedRecords} normalized measurement(s) · ${summary.rejectedRows} rejected row(s) · ${summary.duplicateRecords} exact duplicate(s) skipped · ${summary.missingMeasurements} missing value(s). Date range: ${summary.dateRange ? `${summary.dateRange.start} to ${summary.dateRange.end}` : 'none'}.</p><div class="preview-wrap"><table class="preview-table"><thead><tr><th>Date</th><th>Metric</th><th>Value</th><th>Unit</th></tr></thead><tbody>${sample.map(record => `<tr><td>${escapeHtml(record.date)}</td><td>${escapeHtml(METRICS[record.metric].label)}</td><td>${escapeHtml(String(record.value))}</td><td>${escapeHtml(record.unit)}</td></tr>`).join('')}</tbody></table></div>${summary.rejected.length ? `<p class="import-tip">${summary.rejected.slice(0, 5).map(item => `Row ${item.row}: ${escapeHtml(item.reason)}`).join('<br>')}</p>` : ''}<p class="import-tip">Preview only. These normalized measurements were not saved or sent.</p>`;
+        } catch (error) { output.innerHTML = `<p class="preview-status">${escapeHtml(error.message || 'Could not validate this mapping.')}</p>`; }
+      });
     } catch (error) { result.innerHTML = `<p class="preview-status">${escapeHtml(error.message || 'Could not read this file.')}</p>`; }
   });
 }
